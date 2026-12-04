@@ -93,7 +93,6 @@ jobs:
         with:
           node-version-file: ".nvmrc"
           cache: "npm"
-      - run: npm ci
       - name: Pin React ${{ matrix.react }}
         run: |
           # Pin shared peers at the root too so tooling uses the same React types.
@@ -107,7 +106,7 @@ jobs:
             dependencies.react="${{ matrix.react }}" \
             dependencies.react-dom="${{ matrix.react }}" \
             -w website
-          # Keep unrelated build tools at their locked versions.
+          # Refresh the React entries in the lockfile before the clean install.
           npm install --package-lock-only
           npm ci
       - name: Build
