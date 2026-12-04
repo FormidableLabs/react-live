@@ -1,5 +1,17 @@
 # react-live
 
+## 5.1.0
+
+### Minor Changes
+
+- [#414](https://github.com/FormidableLabs/react-live/pull/414) [`99284cf`](https://github.com/FormidableLabs/react-live/commit/99284cf372f0d412c35cb9915faa219088f29ba1) - Add opt-in server rendering for synchronous `LiveProvider` previews.
+  
+  Set the new `ssr` prop to render inline examples, `noInline` examples that call
+  `render(...)`, and synchronous `transformCode` output during the initial server
+  render. Asynchronous transforms continue after hydration. Server rendering is
+  disabled by default so existing examples cannot unexpectedly execute on the
+  server.
+
 ## 5.0.1
 
 ### Patch Changes
