@@ -168,6 +168,7 @@ function LiveProvider({
   );
   const reusableInitialPreview = useRef(initialPreview);
   const latestTranspileId = useRef(0);
+  const latestEdit = useRef<{ code: string; newCode: string } | null>(null);
 
   const resolvedState = state === DEFAULT_STATE ? initialPreview.state : state;
 
@@ -216,6 +217,10 @@ function LiveProvider({
   );
 
   useEffect(() => {
+    // Like Editor, keep the user's edit until the `code` prop itself changes.
+    if (latestEdit.current?.code !== code) {
+      latestEdit.current = null;
+    }
     const canReuseInitialPreview =
       reusableInitialPreview.current === initialPreview &&
       initialPreview.code === code &&
@@ -231,7 +236,7 @@ function LiveProvider({
       initialPreview.state.element === null
     ) {
       void transpileAsync(
-        code,
+        latestEdit.current?.newCode ?? code,
         canReuseInitialPreview ? initialPreview.pending : undefined,
       );
     }
@@ -243,9 +248,10 @@ function LiveProvider({
   const onChange = useCallback(
     (newCode: string) => {
       reusableInitialPreview.current = EMPTY_PREVIEW;
+      latestEdit.current = { code, newCode };
       void transpileAsync(newCode);
     },
-    [transpileAsync],
+    [code, transpileAsync],
   );
 
   const value = useMemo(
