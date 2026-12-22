@@ -1,6 +1,8 @@
+import { useContext, useEffect } from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import LiveContext from "./LiveContext";
 import LiveProvider from "./LiveProvider";
 import LivePreview from "./LivePreview";
 import LiveError from "./LiveError";
@@ -137,6 +139,51 @@ describe("rendering code", () => {
     expect(
       await screen.findByRole("heading", { name: "second" }),
     ).toBeDefined();
+  });
+});
+
+describe("edited code", () => {
+  const setup = (props) => {
+    let changeCode;
+    const CaptureOnChange = () => {
+      const { onChange } = useContext(LiveContext);
+      useEffect(() => {
+        changeCode = onChange;
+      }, [onChange]);
+      return null;
+    };
+    const ui = (nextProps) => (
+      <LiveProvider {...nextProps}>
+        <CaptureOnChange />
+        <LivePreview />
+      </LiveProvider>
+    );
+    const { rerender } = render(ui(props));
+    return {
+      edit: (code) => act(async () => changeCode(code)),
+      update: (nextProps) => act(async () => rerender(ui(nextProps))),
+    };
+  };
+
+  it("survives a re-render with a new scope object", async () => {
+    const code = "<h3>original {name}</h3>";
+    const { edit, update } = setup({ code, scope: { name: "one" } });
+    await edit("<h3>edited {name}</h3>");
+    expect(screen.getByRole("heading").textContent).toBe("edited one");
+
+    await update({ code, scope: { name: "two" } });
+    expect(screen.getByRole("heading").textContent).toBe("edited two");
+  });
+
+  it("is replaced when the code prop changes, also when it changes back", async () => {
+    const { edit, update } = setup({ code: "<h3>first</h3>", scope: {} });
+    await edit("<h3>edited</h3>");
+
+    await update({ code: "<h3>second</h3>", scope: {} });
+    expect(screen.getByRole("heading").textContent).toBe("second");
+
+    await update({ code: "<h3>first</h3>", scope: {} });
+    expect(screen.getByRole("heading").textContent).toBe("first");
   });
 });
 
